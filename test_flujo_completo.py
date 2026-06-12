@@ -5,6 +5,7 @@ Test del flujo completo:
 3. Verificar y descargar XMLs
 4. Guardar en BD
 """
+
 import os
 import sys
 import time
