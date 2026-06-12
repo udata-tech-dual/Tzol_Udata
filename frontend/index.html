@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tzol — Plataforma Fiscal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1714;
+    --paper: #f5f0e8;
+    --accent: #c84b2f;
+    --accent2: #2f6bc8;
+    --muted: #7a736a;
+    --border: #ddd8ce;
+    --card: #ffffff;
+    --success: #2a7a4b;
+    --error: #c84b2f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  nav {
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .nav-links { display: flex; gap: 1rem; align-items: center; }
+
+  .btn {
+    padding: 0.6rem 1.4rem;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--ink);
+  }
+
+  .btn-outline:hover { border-color: var(--ink); }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-primary:hover { background: #2f2a24; }
+
+  .btn-accent {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-accent:hover { background: #a83d24; }
+
+  .btn-full { width: 100%; justify-content: center; padding: 0.8rem; }
+
+  .page { display: none; flex: 1; }
+  .page.active { display: flex; }
+
+  #page-home {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    text-align: center;
+    gap: 2rem;
+  }
+
+  .hero-tag {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    display: inline-block;
+  }
+
+  .hero-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    max-width: 700px;
+  }
+
+  .hero-title em { font-style: italic; color: var(--accent); }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 500px;
+    line-height: 1.6;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    max-width: 800px;
+    width: 100%;
+    margin-top: 2rem;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: left;
+  }
+
+  .feature-icon { font-size: 1.5rem; margin-bottom: 0.8rem; }
+  .feature-card h3 { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.4rem; }
+  .feature-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+  #page-login, #page-register {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .auth-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+
+  .auth-card h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    margin-bottom: 0.4rem;
+  }
+
+  .auth-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+
+  .form-group { margin-bottom: 1.2rem; }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+    color: var(--ink);
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus { border-color: var(--ink); }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .auth-switch a { color: var(--accent); cursor: pointer; text-decoration: none; font-weight: 500; }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  #page-dashboard { flex-direction: column; }
+
+  .dash-header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+  }
+
+  .dash-header h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+
+  .user-badge { display: flex; align-items: center; gap: 0.8rem; font-size: 0.88rem; color: var(--muted); }
+
+  .user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .dash-body {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    background: var(--card);
+  }
+
+  .sidebar-item {
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--muted);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .sidebar-item:hover { background: var(--paper); color: var(--ink); }
+  .sidebar-item.active { background: var(--paper); color: var(--ink); font-weight: 500; }
+
+  .dash-content {
+    padding: 2rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+  }
+
+  .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; }
+  .stat-value { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 300; }
+  .stat-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .section-title { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 400; margin-bottom: 1rem; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .efirma-status {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--paper);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+  .status-dot.warning { background: #e08030; }
+  .status-dot.error { background: var(--error); }
+
+  .cfdi-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+
+  .cfdi-table th {
+    text-align: left;
+    padding: 0.6rem 1rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cfdi-table td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); color: var(--ink); }
+  .cfdi-table tr:last-child td { border-bottom: none; }
+  .cfdi-table tr:hover td { background: var(--paper); }
+
+  .badge { padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
+  .badge-I { background: #e8f4ec; color: #2a7a4b; }
+  .badge-N { background: #e8edf8; color: #2f5aa8; }
+  .badge-E { background: #fdf0e8; color: #a85a2f; }
+
+  .download-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: end; }
+
+  .alert { padding: 0.8rem 1.2rem; border-radius: 8px; font-size: 0.88rem; display: flex; align-items: center; gap: 0.6rem; }
+  .alert-warning { background: #fdf5e8; border: 1px solid #e8c878; color: #7a5a10; }
+  .alert-success { background: #e8f4ec; border: 1px solid #78c898; color: #2a5a3a; }
+  .alert-error { background: #fde8e8; border: 1px solid #e87878; color: #7a2a2a; }
+
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+
+  .upload-field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.4rem; }
+
+  .upload-field input[type="file"] {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    background: var(--paper);
+    cursor: pointer;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    padding: 0.8rem 1.4rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    z-index: 1000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { background: var(--ink); color: var(--paper); }
+  #toast.error { background: var(--error); color: white; }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state { text-align: center; padding: 3rem; color: var(--muted); }
+  .empty-state p { margin-top: 0.5rem; font-size: 0.9rem; }
+
+  /* CORA CHAT */
+  .cora-msg { display: flex; gap: 0.6rem; }
+  .cora-msg-bot { justify-content: flex-start; }
+  .cora-msg-user { justify-content: flex-end; }
+
+  .cora-bubble {
+    max-width: 75%;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .cora-msg-bot .cora-bubble {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-radius: 4px 12px 12px 12px;
+  }
+
+  .cora-msg-user .cora-bubble {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 12px 4px 12px 12px;
+  }
+
+  .cora-typing { display: flex; gap: 4px; align-items: center; padding: 0.8rem 1rem; }
+
+  .cora-typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: typing 1s infinite;
+  }
+
+  .cora-typing span:nth-child(2) { animation-delay: 0.2s; }
+  .cora-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Tzol<span>.</span></div>
+  <div class="nav-links" id="nav-public">
+    <button class="btn btn-outline" onclick="showPage('login')">Iniciar sesión</button>
+    <button class="btn btn-accent" onclick="showPage('register')">Crear cuenta</button>
+  </div>
+  <div class="nav-links" id="nav-auth" style="display:none">
+    <span style="font-size:0.88rem;color:var(--muted)" id="nav-email"></span>
+    <button class="btn btn-outline" onclick="logout()">Salir</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero-tag">Plataforma fiscal inteligente</div>
+  <h1 class="hero-title">Tu historial fiscal del SAT, <em>automático</em></h1>
+  <p class="hero-sub">Conecta tu e.firma y descarga todos tus CFDI del SAT automáticamente. Sin complicaciones.</p>
+  <div class="hero-actions">
+    <button class="btn btn-accent" onclick="showPage('register')" style="padding:0.8rem 2rem;font-size:1rem">Comenzar gratis</button>
+    <button class="btn btn-outline" onclick="showPage('login')" style="padding:0.8rem 2rem;font-size:1rem">Ya tengo cuenta</button>
+  </div>
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">🔐</div>
+      <h3>Conexión segura al SAT</h3>
+      <p>Tu e.firma se cifra con AES-256. Nadie más tiene acceso.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Descarga automática</h3>
+      <p>Solicita meses completos. El sistema descarga y procesa solo.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Dashboard fiscal</h3>
+      <p>Ve tus ingresos, egresos y nómina organizados por mes.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>Cora — IA fiscal</h3>
+      <p>Pregúntale a Cora sobre tu situación fiscal en lenguaje natural.</p>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="page" id="page-login">
+  <div class="auth-card">
+    <h2>Bienvenido de vuelta</h2>
+    <p>Ingresa tus datos para continuar</p>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" id="login-email" placeholder="tu@correo.mx">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()" id="btn-login">Iniciar sesión</button>
+    <div class="auth-switch">
+      ¿No tienes cuenta? <a onclick="showPage('register')">Regístrate aquí</a>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="page" id="page-register">
+  <div class="auth-card">
+    <h2>Crear cuenta</h2>
+    <p>Empieza a gestionar tu historial fiscal</p>
+    <div class="form-group">
+      <label>Nombre completo</label>
+      <input type="text" id="reg-nombre" placeholder="Juan García">
+    </div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" id="reg-email" placeholder="tu@correo.mx">
+    </div>
+    <div class="form-group">
+      <label>RFC (opcional)</label>
+      <input type="text" id="reg-rfc" placeholder="ABCD123456XX0" maxlength="13">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key==='Enter')doRegister()">
+    </div>
+    <button class="btn btn-accent btn-full" onclick="doRegister()" id="btn-register">Crear cuenta</button>
+    <div class="auth-switch">
+      ¿Ya tienes cuenta? <a onclick="showPage('login')">Inicia sesión</a>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="dash-header">
+    <h2>Panel fiscal</h2>
+    <div class="user-badge">
+      <span id="dash-email"></span>
+      <div class="user-avatar" id="dash-avatar">U</div>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="sidebar">
+      <div class="sidebar-item active" onclick="showTab('overview', event)">📊 Resumen</div>
+      <div class="sidebar-item" onclick="showTab('efirma', event)">🔐 e.Firma</div>
+      <div class="sidebar-item" onclick="showTab('download', event)">⬇️ Descargar</div>
+      <div class="sidebar-item" onclick="showTab('cfdi', event)">📄 Mis CFDI</div>
+      <div class="sidebar-item" onclick="showTab('cora', event)">🤖 Cora</div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- OVERVIEW TAB -->
+      <div id="tab-overview">
+        <div id="alerts-container"></div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total CFDI</div>
+            <div class="stat-value" id="stat-total">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Ingresos 2026</div>
+            <div class="stat-value" id="stat-ingresos">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Nómina 2026</div>
+            <div class="stat-value" id="stat-nomina">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Sin vincular</div>
+            <div class="stat-value" id="stat-unmatched">—</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Por mes — 2026</div>
+          <div id="months-chart" style="display:flex;gap:0.5rem;align-items:flex-end;height:120px;margin-top:0.5rem"></div>
+          <div style="display:flex;gap:1rem;margin-top:1rem;font-size:0.78rem;color:var(--muted)">
+            <span>■ <span style="color:#2a7a4b">Ingresos</span></span>
+            <span>■ <span style="color:#2f5aa8">Nómina</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EFIRMA TAB -->
+      <div id="tab-efirma" style="display:none">
+        <div class="card">
+          <div class="section-title">Estado de tu e.Firma</div>
+          <div id="efirma-status-container"><div class="empty-state">Cargando...</div></div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <div class="section-title">Subir o actualizar e.Firma</div>
+          <div class="upload-grid">
+            <div class="upload-field">
+              <label>Archivo .cer</label>
+              <input type="file" id="cer-file" accept=".cer">
+            </div>
+            <div class="upload-field">
+              <label>Archivo .key</label>
+              <input type="file" id="key-file" accept=".key">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Contraseña de la e.Firma</label>
+            <input type="password" id="efirma-password" placeholder="Contraseña de tu archivo .key" style="max-width:320px">
+          </div>
+          <button class="btn btn-primary" onclick="uploadEfirma()" id="btn-efirma">Guardar e.Firma</button>
+        </div>
+      </div>
+
+      <!-- DOWNLOAD TAB -->
+      <div id="tab-download" style="display:none">
+        <div class="card">
+          <div class="section-title">Solicitar descarga del SAT</div>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:1.5rem">El SAT puede tardar de minutos a 72 horas. El sistema verifica automáticamente cada 2 minutos.</p>
+          <div class="download-form">
+            <div class="form-group" style="margin:0">
+              <label>Fecha inicial</label>
+              <input type="date" id="dl-from">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Fecha final</label>
+              <input type="date" id="dl-to">
+            </div>
+            <button class="btn btn-accent" onclick="requestDownload()" id="btn-download">Solicitar</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <div class="section-title">Historial de solicitudes</div>
+          <div id="requests-list"><div class="empty-state">Cargando...</div></div>
+        </div>
+      </div>
+
+      <!-- CFDI TAB -->
+      <div id="tab-cfdi" style="display:none">
+        <div class="card">
+          <div class="section-title">Mis CFDI descargados</div>
+          <div id="cfdi-list"><div class="empty-state">Cargando...</div></div>
+        </div>
+      </div>
+
+      <!-- CORA TAB -->
+      <div id="tab-cora" style="display:none;flex-direction:column">
+        <div class="card" style="display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.2rem">🤖</div>
+            <div>
+              <div style="font-weight:500">Cora</div>
+              <div style="font-size:0.78rem;color:var(--muted)">Asistente fiscal inteligente</div>
+            </div>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:0.8rem">
+                <div id="cora-status" style="font-size:0.78rem;color:var(--success)">● Conectada</div>
+                <button class="btn btn-outline" onclick="clearCoraHistory()" style="font-size:0.78rem;padding:0.3rem 0.8rem">🗑 Borrar historial</button>
+            </div>
+          </div>
+
+          <div id="cora-messages" style="overflow-y:auto;display:flex;flex-direction:column;gap:1rem;margin-bottom:1rem;min-height:300px;max-height:420px;padding-right:0.5rem">
+            <div class="cora-msg cora-msg-bot">
+              <div class="cora-bubble">
+                👋 Hola, soy Cora. Puedo ayudarte con preguntas sobre tu situación fiscal, tus CFDI descargados del SAT, deducciones, impuestos y más. ¿En qué te puedo ayudar hoy?
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:0.8rem;align-items:flex-end">
+            <textarea
+              id="cora-input"
+              placeholder="Escríbele a Cora... (Enter para enviar, Shift+Enter para nueva línea)"
+              style="flex:1;padding:0.8rem;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:0.9rem;resize:none;background:var(--paper);color:var(--ink);min-height:44px;max-height:120px;outline:none"
+              rows="1"
+              onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCora()}"
+            ></textarea>
+            <button class="btn btn-accent" onclick="sendCora()" id="btn-cora" style="padding:0.8rem 1.2rem;flex-shrink:0">Enviar</button>
+          </div>
+          <div style="margin-top:0.6rem;font-size:0.75rem;color:var(--muted)">
+            Cora usa tu información fiscal del SAT para darte respuestas personalizadas. No sustituye a un contador.
+          </div>
+        </div>
+        <!-- Historial colapsable -->
+        <div class="card" style="margin-top:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="toggleHistorial()">
+            <div style="font-size:0.85rem;font-weight:500">💬 Conversaciones anteriores</div>
+            <span id="historial-toggle-icon" style="font-size:0.8rem;color:var(--muted)">▼ Ver</span>
+          </div>
+          <div id="historial-panel" style="display:none;margin-top:1rem">
+            <div id="historial-container"><div class="empty-state">Cargando...</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <div style="font-size:0.85rem;font-weight:500;margin-bottom:0.8rem">Preguntas frecuentes</div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+            <button class="btn btn-outline" style="font-size:0.8rem;padding:0.4rem 0.8rem" onclick="askCora('¿Cuánto he gastado en total este año?')">¿Cuánto gasté este año?</button>
+            <button class="btn btn-outline" style="font-size:0.8rem;padding:0.4rem 0.8rem" onclick="askCora('¿Qué gastos son deducibles en RESICO?')">¿Qué es deducible en RESICO?</button>
+            <button class="btn btn-outline" style="font-size:0.8rem;padding:0.4rem 0.8rem" onclick="askCora('¿Cuáles son mis principales proveedores?')">¿Mis principales proveedores?</button>
+            <button class="btn btn-outline" style="font-size:0.8rem;padding:0.4rem 0.8rem" onclick="askCora('¿Cuándo debo presentar mi declaración mensual?')">¿Cuándo declarar?</button>
+            <button class="btn btn-outline" style="font-size:0.8rem;padding:0.4rem 0.8rem" onclick="askCora('¿Tengo algún CFDI de nómina este año?')">¿Tengo CFDI de nómina?</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+let token = localStorage.getItem('tzol_token');
+let currentUser = JSON.parse(localStorage.getItem('tzol_user') || 'null');
+let coraRegime = 'RESICO';
+
+window.onload = () => {
+  if (token && currentUser) showDashboard();
+};
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+}
+
+function showTab(tab, event) {
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+  const el = document.getElementById('tab-' + tab);
+  el.style.display = tab === 'cora' ? 'flex' : 'block';
+  el.style.flexDirection = 'column';
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  if (event && event.target) event.target.classList.add('active');
+  if (tab === 'overview') loadDashboard();
+  if (tab === 'efirma') loadEfirmaStatus();
+  if (tab === 'download') loadRequests();
+  if (tab === 'cfdi') loadCFDI();
+  if (tab === 'cora') checkCoraStatus();
+}
+
+// ─── AUTH ───
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) { showToast('Completa todos los campos', 'error'); return; }
+  const btn = document.getElementById('btn-login');
+  btn.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Error al iniciar sesión');
+    token = data.token;
+    currentUser = data;
+    localStorage.setItem('tzol_token', token);
+    localStorage.setItem('tzol_user', JSON.stringify(data));
+    showDashboard();
+    showToast('Bienvenido de vuelta', 'success');
+  } catch(e) {
+    showToast(e.message, 'error');
+  } finally {
+    btn.innerHTML = 'Iniciar sesión';
+    btn.disabled = false;
+  }
+}
+
+async function doRegister() {
+  const nombre = document.getElementById('reg-nombre').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const rfc = document.getElementById('reg-rfc').value.trim();
+  const password = document.getElementById('reg-password').value;
+  if (!nombre || !email || !password) { showToast('Completa los campos obligatorios', 'error'); return; }
+  if (password.length < 6) { showToast('La contraseña debe tener al menos 6 caracteres', 'error'); return; }
+  const btn = document.getElementById('btn-register');
+  btn.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password, nombre, ...(rfc ? {rfc} : {})})
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const msg = typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail);
+      throw new Error(msg);
+    }
+    token = data.token;
+    currentUser = data;
+    localStorage.setItem('tzol_token', token);
+    localStorage.setItem('tzol_user', JSON.stringify(data));
+    showDashboard();
+    showToast('Cuenta creada exitosamente', 'success');
+  } catch(e) {
+    showToast(e.message, 'error');
+  } finally {
+    btn.innerHTML = 'Crear cuenta';
+    btn.disabled = false;
+  }
+}
+
+function logout() {
+  token = null;
+  currentUser = null;
+  localStorage.removeItem('tzol_token');
+  localStorage.removeItem('tzol_user');
+  document.getElementById('nav-public').style.display = 'flex';
+  document.getElementById('nav-auth').style.display = 'none';
+  resetCoraChat();  // ← agrega esta línea
+  showPage('home');
+  showToast('Sesión cerrada', 'success');
+}
+
+function showDashboard() {
+  document.getElementById('nav-public').style.display = 'none';
+  document.getElementById('nav-auth').style.display = 'flex';
+  document.getElementById('nav-email').textContent = currentUser.email;
+  document.getElementById('dash-email').textContent = currentUser.nombre || currentUser.email;
+  document.getElementById('dash-avatar').textContent = (currentUser.nombre || currentUser.email)[0].toUpperCase();
+
+  // Limpiar chat de Cora al entrar con nuevo usuario
+  resetCoraChat();
+
+  showPage('dashboard');
+  loadDashboard();
+}
+
+function authHeaders() {
+  return {'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`};
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(`${API}${path}`, { headers: authHeaders(), ...opts });
+  if (res.status === 401) { logout(); return null; }
+  return res;
+}
+
+// ─── DASHBOARD ───
+async function loadDashboard() {
+  try {
+    const res = await api('/sat/cfdi/dashboard?year=2026');
+    if (!res) return;
+    const data = await res.json();
+    const fmt = n => '$' + parseFloat(n || 0).toLocaleString('es-MX', {maximumFractionDigits: 0});
+    document.getElementById('stat-total').textContent = data.resumen_anual.total_cfdi;
+    document.getElementById('stat-ingresos').textContent = fmt(data.resumen_anual.total_ingresos);
+    document.getElementById('stat-nomina').textContent = fmt(data.resumen_anual.total_nomina);
+    document.getElementById('stat-unmatched').textContent = data.resumen_anual.cfdi_sin_vincular;
+    const alertsEl = document.getElementById('alerts-container');
+    alertsEl.innerHTML = '';
+    data.alertas.forEach(a => {
+      const div = document.createElement('div');
+      div.className = `alert alert-${a.urgencia === 'ALTA' ? 'error' : 'warning'}`;
+      div.style.marginBottom = '1rem';
+      div.textContent = '⚠️ ' + a.mensaje;
+      alertsEl.appendChild(div);
+    });
+    const chart = document.getElementById('months-chart');
+    chart.innerHTML = '';
+    const nombres = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    const maxVal = Math.max(...data.por_mes.map(m => m.ingresos + m.nomina), 1);
+    for (let m = 1; m <= 12; m++) {
+      const mes = data.por_mes.find(x => x.mes === m) || {ingresos:0, nomina:0};
+      const col = document.createElement('div');
+      col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;flex:1';
+      const hI = Math.max((mes.ingresos / maxVal) * 100, 2);
+      const hN = Math.max((mes.nomina / maxVal) * 100, 2);
+      col.innerHTML = `
+        <div style="display:flex;gap:2px;align-items:flex-end;height:100px">
+          <div style="width:10px;height:${hI}px;background:#2a7a4b;border-radius:2px 2px 0 0" title="Ingresos: $${mes.ingresos.toLocaleString()}"></div>
+          <div style="width:10px;height:${hN}px;background:#2f5aa8;border-radius:2px 2px 0 0" title="Nómina: $${mes.nomina.toLocaleString()}"></div>
+        </div>
+        <span style="font-size:0.7rem;color:var(--muted)">${nombres[m]}</span>`;
+      chart.appendChild(col);
+    }
+  } catch(e) { console.error(e); }
+}
+
+// ─── EFIRMA ───
+async function loadEfirmaStatus() {
+  const container = document.getElementById('efirma-status-container');
+  try {
+    const res = await api('/sat/credentials/status');
+    if (!res) return;
+    const data = await res.json();
+    if (!data.has_credentials) {
+      container.innerHTML = `<div class="efirma-status"><div class="status-dot error"></div><div><strong>Sin e.Firma registrada</strong><br><span style="font-size:0.85rem;color:var(--muted)">Sube tu e.Firma para conectarte al SAT</span></div></div>`;
+      return;
+    }
+    const dotClass = data.days_left <= 10 ? 'error' : data.days_left <= 30 ? 'warning' : '';
+    container.innerHTML = `<div class="efirma-status"><div class="status-dot ${dotClass}"></div><div><strong>RFC: ${data.rfc}</strong><br><span style="font-size:0.85rem;color:var(--muted)">Válida hasta ${new Date(data.valid_until).toLocaleDateString('es-MX')} · ${data.days_left} días restantes</span></div></div>`;
+  } catch(e) {
+    container.innerHTML = '<div class="empty-state">Error cargando estado</div>';
+  }
+}
+
+async function uploadEfirma() {
+  const cerFile = document.getElementById('cer-file').files[0];
+  const keyFile = document.getElementById('key-file').files[0];
+  const password = document.getElementById('efirma-password').value;
+  if (!cerFile || !keyFile || !password) { showToast('Selecciona ambos archivos y la contraseña', 'error'); return; }
+  const btn = document.getElementById('btn-efirma');
+  btn.innerHTML = '<span class="spinner"></span> Guardando...';
+  btn.disabled = true;
+  const form = new FormData();
+  form.append('cer_file', cerFile);
+  form.append('key_file', keyFile);
+  form.append('password', password);
+  try {
+    const res = await fetch(`${API}/sat/credentials`, {
+      method: 'POST',
+      headers: {'Authorization': `Bearer ${token}`},
+      body: form
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Error al guardar e.Firma');
+    showToast(`e.Firma guardada — RFC: ${data.rfc}`, 'success');
+    loadEfirmaStatus();
+  } catch(e) {
+    showToast(e.message, 'error');
+  } finally {
+    btn.innerHTML = 'Guardar e.Firma';
+    btn.disabled = false;
+  }
+}
+
+// ─── DOWNLOAD ───
+async function requestDownload() {
+  const from = document.getElementById('dl-from').value;
+  const to = document.getElementById('dl-to').value;
+  if (!from || !to) { showToast('Selecciona el rango de fechas', 'error'); return; }
+  const btn = document.getElementById('btn-download');
+  btn.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+  try {
+    const res = await api('/sat/download', {
+      method: 'POST',
+      body: JSON.stringify({date_from: from, date_to: to})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Error');
+    showToast(`${data.total_months} solicitud(es) enviadas al SAT`, 'success');
+    setTimeout(loadRequests, 1000);
+  } catch(e) {
+    showToast(e.message, 'error');
+  } finally {
+    btn.innerHTML = 'Solicitar';
+    btn.disabled = false;
+  }
+}
+
+async function loadRequests() {
+  const container = document.getElementById('requests-list');
+  try {
+    const res = await api('/sat/requests');
+    if (!res) return;
+    const data = await res.json();
+    if (!data.length) {
+      container.innerHTML = '<div class="empty-state">📭<p>No hay solicitudes todavía</p></div>';
+      return;
+    }
+    const statusColors = {DONE:'#2a7a4b', VERIFYING:'#2f5aa8', FAILED:'#c84b2f', DOWNLOADING:'#e08030', PENDING:'#7a736a'};
+    container.innerHTML = `
+      <table class="cfdi-table">
+        <thead><tr><th>Período</th><th>Estado</th><th>Paquetes</th><th>Creada</th></tr></thead>
+        <tbody>
+          ${data.map(r => `
+            <tr>
+              <td>${r.date_from} → ${r.date_to}</td>
+              <td><span style="color:${statusColors[r.status]||'#7a736a'};font-weight:500">${r.status}</span></td>
+              <td>${r.total_packages}</td>
+              <td style="color:var(--muted);font-size:0.82rem">${new Date(r.created_at).toLocaleString('es-MX')}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+  } catch(e) {
+    container.innerHTML = '<div class="empty-state">Error cargando solicitudes</div>';
+  }
+}
+
+// ─── CFDI ───
+async function loadCFDI() {
+  const container = document.getElementById('cfdi-list');
+  try {
+    const res = await api('/sat/cfdi?limit=50');
+    if (!res) return;
+    const data = await res.json();
+    if (!data.data.length) {
+      container.innerHTML = '<div class="empty-state">📭<p>No hay CFDI descargados todavía.<br>Ve a "Descargar" para solicitar tus facturas del SAT.</p></div>';
+      return;
+    }
+    const tipos = {I:'Ingreso', E:'Egreso', N:'Nómina', T:'Traslado', P:'Pago'};
+    container.innerHTML = `
+      <table class="cfdi-table">
+        <thead><tr><th>Emisor</th><th>Fecha</th><th>Total</th><th>Tipo</th><th>Estado</th></tr></thead>
+        <tbody>
+          ${data.data.map(c => `
+            <tr>
+              <td>
+                <div style="font-weight:500">${(c.nombre_emisor||c.rfc_emisor).substring(0,35)}</div>
+                <div style="font-size:0.78rem;color:var(--muted)">${c.rfc_emisor}</div>
+              </td>
+              <td style="color:var(--muted);font-size:0.85rem">${new Date(c.fecha_emision).toLocaleDateString('es-MX')}</td>
+              <td style="font-weight:500">$${parseFloat(c.total).toLocaleString('es-MX',{minimumFractionDigits:2})}</td>
+              <td><span class="badge badge-${c.tipo_comprobante}">${tipos[c.tipo_comprobante]||c.tipo_comprobante}</span></td>
+              <td style="font-size:0.82rem;color:${c.matching_status==='MATCHED'?'#2a7a4b':'var(--muted)'}">
+                ${c.matching_status==='MATCHED'?'✓ Vinculado':'Sin vincular'}
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="margin-top:1rem;font-size:0.85rem;color:var(--muted)">Mostrando ${data.data.length} de ${data.total} CFDI</div>`;
+  } catch(e) {
+    container.innerHTML = '<div class="empty-state">Error cargando CFDI</div>';
+  }
+}
+
+// ─── CORA ───
+async function checkCoraStatus() {
+  try {
+    const res = await fetch(`${API}/sat/cora/health`);
+    const data = await res.json();
+    const statusEl = document.getElementById('cora-status');
+    if (statusEl) {
+      if (data.rag_service === 'conectado') {
+        statusEl.textContent = '● Conectada';
+        statusEl.style.color = 'var(--success)';
+      } else {
+        statusEl.textContent = '● No disponible';
+        statusEl.style.color = 'var(--error)';
+      }
+    }
+  } catch(e) {
+    const statusEl = document.getElementById('cora-status');
+    if (statusEl) { statusEl.textContent = '● No disponible'; statusEl.style.color = 'var(--error)'; }
+  }
+
+  // Cargar historial del usuario
+  await loadCoraHistory();
+}
+
+let historialVisible = false;
+
+async function toggleHistorial() {
+  const panel = document.getElementById('historial-panel');
+  const icon = document.getElementById('historial-toggle-icon');
+  historialVisible = !historialVisible;
+
+  if (historialVisible) {
+    panel.style.display = 'block';
+    icon.textContent = '▲ Ocultar';
+    await loadHistorial();
+  } else {
+    panel.style.display = 'none';
+    icon.textContent = '▼ Ver';
+  }
+}
+async function loadHistorial() {
+  const container = document.getElementById('historial-container');
+  if (!container) return;
+  container.innerHTML = '<div class="empty-state">Cargando...</div>';
+
+  try {
+    const res = await api('/sat/cora/history?limit=100');
+    if (!res) return;
+    const messages = await res.json();
+
+    if (!messages.length) {
+      container.innerHTML = '<div class="empty-state">💬<p>Aún no tienes conversaciones con Cora</p></div>';
+      return;
+    }
+
+    // Agrupar por fecha
+    const grouped = {};
+    messages.forEach(m => {
+      const fecha = new Date(m.created_at).toLocaleDateString('es-MX', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+      if (!grouped[fecha]) grouped[fecha] = [];
+      grouped[fecha].push(m);
+    });
+
+    container.innerHTML = Object.entries(grouped).reverse().map(([fecha, msgs]) => `
+      <div style="margin-bottom:1.5rem">
+        <div style="font-size:0.75rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.8rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border)">
+          📅 ${fecha}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.8rem">
+          ${msgs.map(m => `
+            <div style="display:flex;gap:0.8rem;${m.role === 'user' ? 'flex-direction:row-reverse' : ''}">
+              <div style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:${m.role === 'user' ? 'var(--ink)' : 'var(--paper)'};border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.72rem;">
+                ${m.role === 'user' ? (currentUser?.nombre||'U')[0].toUpperCase() : '🤖'}
+              </div>
+              <div style="max-width:75%;padding:0.6rem 0.9rem;border-radius:${m.role === 'user' ? '12px 4px 12px 12px' : '4px 12px 12px 12px'};background:${m.role === 'user' ? 'var(--ink)' : 'var(--paper)'};color:${m.role === 'user' ? 'var(--paper)' : 'var(--ink)'};border:1px solid var(--border);font-size:0.85rem;line-height:1.5;">
+                ${m.content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}
+                <div style="font-size:0.7rem;opacity:0.5;margin-top:0.3rem;text-align:right">
+                  ${new Date(m.created_at).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'})}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+  } catch(e) {
+    container.innerHTML = '<div class="empty-state">Error cargando historial</div>';
+    console.error(e);
+  }
+}
+async function loadCoraHistory() {
+  try {
+    const res = await api('/sat/cora/history?limit=100');
+    if (!res) return;
+    const messages = await res.json();
+
+    const container = document.getElementById('cora-messages');
+
+    if (messages.length === 0) {
+      // Sin historial — mostrar mensaje de bienvenida
+      resetCoraChat();
+      return;
+    }
+
+    // Mostrar historial
+    container.innerHTML = '';
+    messages.forEach(m => {
+      addCoraMessage(m.content, m.role);
+    });
+
+    // Scroll al final
+    container.scrollTop = container.scrollHeight;
+
+  } catch(e) {
+    console.error('Error cargando historial:', e);
+  }
+}
+
+function addCoraMessage(text, type) {
+  const messages = document.getElementById('cora-messages');
+  const div = document.createElement('div');
+  div.className = `cora-msg cora-msg-${type}`;
+  const formatted = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  div.innerHTML = `<div class="cora-bubble">${formatted}</div>`;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function addCoraTyping() {
+  const messages = document.getElementById('cora-messages');
+  const div = document.createElement('div');
+  div.className = 'cora-msg cora-msg-bot';
+  div.id = 'cora-typing';
+  div.innerHTML = `<div class="cora-bubble cora-typing"><span></span><span></span><span></span></div>`;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function removeCoraTyping() {
+  const t = document.getElementById('cora-typing');
+  if (t) t.remove();
+}
+
+async function sendCora() {
+  const input = document.getElementById('cora-input');
+  const question = input.value.trim();
+  if (!question) return;
+  input.value = '';
+  addCoraMessage(question, 'user');
+  await callCora(question);
+}
+// Agrega esta función
+async function clearCoraHistory() {
+  if (!confirm('¿Borrar todo el historial con Cora?')) return;
+  try {
+    await api('/sat/cora/history', {method: 'DELETE'});
+    resetCoraChat();
+    showToast('Historial borrado', 'success');
+  } catch(e) {
+    showToast('Error al borrar historial', 'error');
+  }
+}
+
+function askCora(question) {
+  showTab('cora', {target: document.querySelector('.sidebar-item:nth-child(5)')});
+  setTimeout(() => {
+    document.getElementById('cora-input').value = question;
+    sendCora();
+  }, 100);
+}
+
+async function callCora(question) {
+  const btn = document.getElementById('btn-cora');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  addCoraTyping();
+  try {
+    const res = await api('/sat/cora/query', {
+      method: 'POST',
+      body: JSON.stringify({question, regime: coraRegime})
+    });
+    removeCoraTyping();
+    if (!res) { addCoraMessage('No estoy disponible en este momento. Intenta más tarde.', 'bot'); return; }
+    const data = await res.json();
+    if (!res.ok) { addCoraMessage(`Lo siento, ocurrió un error: ${data.detail || 'Error desconocido'}`, 'bot'); return; }
+    addCoraMessage(data.answer, 'bot');
+  } catch(e) {
+    removeCoraTyping();
+    addCoraMessage('No puedo conectarme al servicio ahora mismo.', 'bot');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Enviar';
+  }
+}
+
+function resetCoraChat() {
+  const messages = document.getElementById('cora-messages');
+  if (messages) {
+    messages.innerHTML = `
+      <div class="cora-msg cora-msg-bot">
+        <div class="cora-bubble">
+          👋 Hola${currentUser && currentUser.nombre ? ', ' + currentUser.nombre.split(' ')[0] : ''}. Soy Cora. Puedo ayudarte con preguntas sobre tu situación fiscal, tus CFDI descargados del SAT, deducciones, impuestos y más. ¿En qué te puedo ayudar hoy?
+        </div>
+      </div>`;
+  }
+}
+// ─── TOAST ───
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show ${type}`;
+  setTimeout(() => t.className = '', 3000);
+}
+</script>
+</body>
+</html>
