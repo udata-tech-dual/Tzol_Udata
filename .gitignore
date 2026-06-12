@@ -1,0 +1,21 @@
+# Environment & secrets
+.env
+*.key
+*.cer
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environment
+entorno/
+venv/
+env/
+
+# Storage / uploads
+storage/
+uploads/
